@@ -1,16 +1,53 @@
-body { padding: 0; margin: 0 }
-#unity-container { position: absolute }
-#unity-container.unity-desktop { left: 50%; top: 50%; transform: translate(-50%, -50%) }
-#unity-container.unity-mobile { position: fixed; width: 100%; height: 100% }
-#unity-canvas { background: #231F20 }
-.unity-mobile #unity-canvas { width: 100%; height: 100% }
-#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none }
-#unity-logo { width: 154px; height: 130px; background: url('unity-logo-dark.png') no-repeat center }
-#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-dark.png') no-repeat center }
-#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-dark.png') no-repeat center }
-#unity-footer { position: relative }
-.unity-mobile #unity-footer { display: none }
-#unity-logo-title-footer { float:left; width: 102px; height: 38px; background: url('unity-logo-title-footer.png') no-repeat center }
-#unity-build-title { float: right; margin-right: 10px; line-height: 38px; font-family: arial; font-size: 18px }
-#unity-fullscreen-button { cursor:pointer; float: right; width: 38px; height: 38px; background: url('fullscreen-button.png') no-repeat center }
-#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #3a1a9e, #140a3d 75%); font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; }
+/* desktop: the game sits in a centred 16:9 window with a fullscreen button; phones fill the whole screen */
+#unity-container { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(96vw, calc(94vh * 16 / 9)); height: min(94vh, calc(96vw * 9 / 16)); border-radius: 18px; overflow: hidden; border: 3px solid rgba(255, 255, 255, .85); box-sizing: border-box; box-shadow: 0 12px 40px rgba(0, 0, 0, .55); }
+#unity-container.unity-mobile { left: 0; top: 0; transform: none; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+#unity-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; background: #1b1148; }
+
+/* loading screen: the game's own background, mascot and logo */
+#loading { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #1b1148; transition: opacity .7s ease; }
+#loading.done { opacity: 0; pointer-events: none; }
+.loading-art { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: url("background.jpg") center / cover no-repeat; animation: drift 14s ease-in-out infinite alternate; }
+.loading-mascot { position: absolute; left: 3%; bottom: 0; height: 74%; max-width: 38%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 10px 18px rgba(20, 8, 70, .45)); animation: bob 3s ease-in-out infinite; transform-origin: 50% 100%; }
+.loading-center { position: absolute; left: 50%; top: 50%; width: min(46vw, 560px); transform: translate(-50%, -52%); display: flex; flex-direction: column; align-items: center; }
+.loading-logo { width: min(34vw, 380px); max-height: 46vh; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(20, 8, 70, .5)); animation: pop 2.4s ease-in-out infinite; }
+
+.gbar { position: relative; width: 74%; height: 34px; margin-top: 18px; border-radius: 20px; background: linear-gradient(180deg, #2a1280, #4a22b8); border: 3px solid #fff; box-shadow: 0 5px 0 #25106f, 0 10px 18px rgba(20, 8, 70, .5), inset 0 4px 8px rgba(0, 0, 0, .45); box-sizing: border-box; overflow: hidden; }
+.gbar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; min-width: 0; border-radius: 17px; background: linear-gradient(180deg, #fff08a 0%, #ffd23a 45%, #ffa800 100%); box-shadow: 0 0 16px rgba(255, 200, 60, .85); overflow: hidden; }
+.gbar-fill::before { content: ""; position: absolute; left: 7px; right: 7px; top: 4px; height: 9px; border-radius: 6px; background: rgba(255, 255, 255, .6); }
+.gbar-fill i { position: absolute; top: 0; bottom: 0; width: 60px; left: -80px; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent); transform: skewX(-20deg); animation: sweep 1.6s ease-in-out infinite; }
+.gbar-percent { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 900 17px/1 "Trebuchet MS", Arial, sans-serif; letter-spacing: 1px; -webkit-text-stroke: 4px #4a1fb8; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(30, 10, 100, .6); }
+
+.loading-text { margin-top: 20px; color: #fff; font-size: clamp(18px, 2.4vw, 28px); font-weight: 800; letter-spacing: 1px; text-shadow: 0 3px 0 rgba(45, 20, 140, .9), 0 0 12px rgba(20, 8, 70, .6); }
+.loading-text::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
+
+@keyframes sweep { 0% { left: -80px; } 70%, 100% { left: 110%; } }
+@keyframes tilepop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes wobble { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(12deg) scale(1.08); } }
+@keyframes opjump { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-.35em); } }
+@keyframes stripes { from { background-position: 0 0; } to { background-position: 40px 0; } }
+@keyframes bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.012); } }
+@keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+#unity-fullscreen-button { position: absolute; right: 14px; bottom: 14px; width: 46px; height: 46px; border-radius: 14px; border: 3px solid #fff; box-sizing: border-box; cursor: pointer; background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23fff'%20stroke-width='3.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M14%204h6v6M10%2020H4v-6M20%204l-7%207M4%2020l7-7'/%3E%3C/svg%3E") center / 24px no-repeat, linear-gradient(180deg, #a56bff, #6a2be0 60%, #5320c4); box-shadow: 0 4px 0 #3a1a9e, 0 8px 14px rgba(20, 8, 70, .45); transition: transform .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
+#unity-fullscreen-button:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 6px 0 #3a1a9e, 0 12px 18px rgba(20, 8, 70, .45); }
+#unity-fullscreen-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a1a9e, 0 3px 6px rgba(20, 8, 70, .45); }
+#unity-fullscreen-button.is-full { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23fff'%20stroke-width='3.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2010h-6V4M4%2014h6v6M14%2010l7-7M10%2014l-7%207'/%3E%3C/svg%3E"), linear-gradient(180deg, #a56bff, #6a2be0 60%, #5320c4); }
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  .loading-mascot { left: 50%; transform: translateX(-50%); height: 34%; max-width: 70%; object-position: center bottom; animation: none; }
+  .loading-center { width: min(82vw, 520px); top: 38%; }
+  .loading-logo { width: min(66vw, 380px); }
+}
+
+/* maths bubbles drifting up behind the game window */
+#bubbles { opacity: .4; position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 0; }
+#unity-container { z-index: 1; }
+.bubble { position: absolute; bottom: -120px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: rgba(255, 255, 255, .8); font-family: "Trebuchet MS", Arial, sans-serif; font-weight: 900; text-shadow: 0 2px 6px rgba(120, 60, 255, .8);
+  background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, .55), rgba(170, 120, 255, .22) 45%, rgba(110, 60, 230, .18) 75%); border: 2px solid rgba(255, 255, 255, .45); box-shadow: inset 0 0 14px rgba(255, 255, 255, .25), 0 0 16px rgba(140, 90, 255, .35);
+  animation: rise linear infinite; }
+@keyframes rise { 0% { transform: translate(0, 0) scale(.7); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(var(--sway), -55vh) scale(1); } 90% { opacity: 1; } 100% { transform: translate(calc(var(--sway) * -1), -115vh) scale(1.1); opacity: 0; } }
+.unity-mobile ~ #bubbles { display: none; }
