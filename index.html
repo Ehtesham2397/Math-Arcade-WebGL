@@ -52,8 +52,9 @@
       (function animate() {
         shown += (real - shown) * 0.08 + 0.0006;       // eases toward the real value, creeps a little so it never looks stuck
         if (shown > real) shown = real;
-        gFill.style.width = (shown * 100).toFixed(1) + "%"; gText.textContent = Math.floor(shown * 100) + "%";
-        percentText.textContent = Math.floor(shown * 100) + "%";
+        var pct = Math.floor(shown * 100) + "%";
+        gFill.style.width = (shown * 100).toFixed(1) + "%";
+        if (gText.textContent !== pct) { gText.textContent = pct; percentText.textContent = pct; }
         if (finished && shown > 0.995) {
           loading.classList.add("done");
           setTimeout(function () { loading.style.display = "none"; }, 700);
@@ -63,7 +64,8 @@
       })();
 
       // opened straight from the file (no Unity build): show the bar filling so the look can be checked
-      setTimeout(function () {
+      // only when opened as a file; on a slow phone the loader can take >1.2s and this demo used to reset the bar forever
+      if (location.protocol === "file:") setTimeout(function () {
         if (typeof createUnityInstance !== "undefined") return;
         document.querySelector("#loading-label").textContent = "Loading";
         setInterval(function () { real = real >= 1 ? 0 : Math.min(1, real + 0.02); shown = Math.min(shown, real); }, 120);
@@ -110,7 +112,7 @@
       script.src = loaderUrl;
       script.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
-          real = progress;
+          real = Math.max(real, progress);   // never let the bar/number go backwards
           if (progress >= 1) labelText.textContent = "Starting";
         }).then(function (unityInstance) {
           real = 1; finished = true;
